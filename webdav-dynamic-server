@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+exec rclone serve webdav \
+    --addr :80 \
+    --auth-proxy /usr/local/bin/webdav-auth-proxy \
+    "$@"

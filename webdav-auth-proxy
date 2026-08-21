@@ -1,0 +1,41 @@
+#!/bin/sh
+set -eu
+
+request=$(jq -ce '
+    select(
+        type == "object" and
+        (.user | type == "string") and
+        (.pass | type == "string") and
+        (.pass | contains("\u0000") | not)
+    )
+') || {
+    printf '%s\n' 'Invalid authentication request' >&2
+    exit 1
+}
+
+user=$(printf '%s' "$request" | jq -r '.user')
+password=$(printf '%s' "$request" | jq -r '.pass')
+
+# A username must be one path component below /data.
+case "$user" in
+    ''|.|..|*[!A-Za-z0-9._-]*)
+        printf '%s\n' 'Authentication failed' >&2
+        exit 1
+        ;;
+esac
+
+root="/data/$user"
+password_file="/data/$user.password"
+
+if [ ! -d "$root" ] || [ ! -f "$password_file" ]; then
+    printf '%s\n' 'Authentication failed' >&2
+    exit 1
+fi
+
+stored_password=$(cat "$password_file")
+if [ "$password" != "$stored_password" ]; then
+    printf '%s\n' 'Authentication failed' >&2
+    exit 1
+fi
+
+jq -n --arg root "$root" '{type: "local", _root: $root}'

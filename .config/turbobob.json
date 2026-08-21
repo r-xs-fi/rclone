@@ -1,0 +1,12 @@
+{
+	"for_description_of_this_file_see": "https://github.com/function61/turbobob",
+	"version_major": 1,
+	"project_name": "rclone",
+	"meta": {
+		"description": "Container image for rclone - syncs your files to cloud storage.",
+		"website": "https://rclone.org/"
+	},
+	"docker_images": [
+		{ "tag_latest": true, "image": "ghcr.io/r-xs-fi/rclone", "platforms": ["linux/amd64", "linux/arm64", "linux/arm/v7", "linux/riscv64"] }
+	]
+}
